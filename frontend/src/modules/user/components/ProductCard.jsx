@@ -19,6 +19,7 @@ const fallbackProductMap = {
 };
 
 import { getProductPrice, getProductMRP, formatCurrency } from '../utils/price';
+import { getProductPath } from '../utils/navigation';
 import { getProductCardUrl } from '../../../utils/imageUtils';
 
 const ProductCard = ({ product, isWishlistPage = false, requireLogin = false, loginSource = 'men', imageLoading = 'lazy' }) => {
@@ -62,7 +63,7 @@ const ProductCard = ({ product, isWishlistPage = false, requireLogin = false, lo
     const reviewCount = Number(product.reviewCount ?? product.reviews ?? 0);
 
     const handleProductOpen = () => {
-        navigate(`/product/${product.id || product._id}`);
+        navigate(getProductPath(product));
     };
 
     const handleAddToCart = (e) => {

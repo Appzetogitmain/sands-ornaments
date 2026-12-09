@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShopContext } from '../../../../context/ShopContext';
 import { useAuth } from '../../../../context/AuthContext';
 import { buildMenShopPath, getMenLoginRedirect, storeMenPendingCartItem } from '../../utils/menNavigation';
+import { getProductPath } from '../../utils/navigation';
 import toast from 'react-hot-toast';
 
 // Backend-driven featured products for men
@@ -163,7 +164,7 @@ const MenFeaturedProducts = ({ sectionData }) => {
     }, [products, resolvedSettings, sectionData?.items]);
 
     const handleProductOpen = (product) => {
-        navigate(`/product/${product.id || product._id}`);
+        navigate(getProductPath(product));
     };
 
     const handleAddToCart = (product) => {

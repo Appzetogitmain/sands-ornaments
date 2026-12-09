@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShopContext } from '../../../../context/ShopContext';
 import { useAuth } from '../../../../context/AuthContext';
 import { buildWomenShopPath, getWomenLoginRedirect, storeWomenPendingCartItem } from '../../utils/womenNavigation';
+import { getProductPath } from '../../utils/navigation';
 import toast from 'react-hot-toast';
 
 const normalizeToken = (value = '') => String(value || '')
@@ -161,7 +162,7 @@ const WomenProductsListing = ({ sectionData = null }) => {
     }, [products, resolvedSettings, sectionData?.items]);
 
     const handleProductOpen = (product) => {
-        navigate(`/product/${product.id || product._id}`);
+        navigate(getProductPath(product));
     };
 
     const handleAddToCart = (product) => {

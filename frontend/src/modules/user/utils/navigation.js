@@ -67,3 +67,27 @@ export const normalizeExternalLink = (link) => {
 
   return '#';
 };
+
+/**
+ * Build a user-facing product route path preferring SEO/marketing slug
+ * while safely falling back to product ID for legacy items.
+ */
+export const getProductPath = (productOrId) => {
+  if (!productOrId) return '/shop';
+  if (typeof productOrId === 'string') {
+    const trimmed = productOrId.trim();
+    return trimmed ? `/product/${trimmed}` : '/shop';
+  }
+  const slug = typeof productOrId.slug === 'string' ? productOrId.slug.trim() : '';
+  const fallbackId = productOrId.productId || productOrId._id || productOrId.id || '';
+  const identifier = slug || String(fallbackId).trim();
+  return identifier ? `/product/${identifier}` : '/shop';
+};
+
+/**
+ * Build an absolute shareable URL for a product using its marketing slug.
+ */
+export const getProductShareUrl = (product, fallbackOrigin = '') => {
+  const origin = typeof window !== 'undefined' ? window.location.origin : fallbackOrigin;
+  return `${origin}${getProductPath(product)}`;
+};

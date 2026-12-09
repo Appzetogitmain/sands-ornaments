@@ -2,6 +2,7 @@ import React from 'react';
 import { ShoppingBag, Plus } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { formatCurrency } from '../../../utils/price';
+import { getProductPath } from '../../utils/navigation';
 
 const RelatedProducts = ({ 
     activeTab, 
@@ -83,7 +84,7 @@ const RelatedProducts = ({
                                 <div key={relProduct._id || relProduct.id} className="group">
                                     <div 
                                         onClick={() => {
-                                            navigate(`/product/${relProduct._id || relProduct.id}`);
+                                            navigate(getProductPath(relProduct));
                                             window.scrollTo(0, 0);
                                         }}
                                         className="aspect-[4/5] rounded-[2rem] overflow-hidden bg-white/5 border border-white/10 relative group-hover:border-white/20 transition-all cursor-pointer"

@@ -57,6 +57,7 @@ import * as LucideIcons from "lucide-react";
 import { useAnalytics } from "../../../hooks/useAnalytics";
 import Loader from "../../shared/components/Loader";
 import { getProductPrice, getProductMRP, formatCurrency } from "../utils/price";
+import { getProductPath, getProductShareUrl } from "../utils/navigation";
 import RecentlyViewed from "../components/RecentlyViewed";
 
 
@@ -347,7 +348,12 @@ const ProductDetails = () => {
 
 
   const catalogueProduct = useMemo(
-    () => (products || []).find((p) => String(p.id || p._id) === String(id)),
+    () =>
+      (products || []).find(
+        (p) =>
+          String(p.id || p._id) === String(id) ||
+          (p.slug && String(p.slug) === String(id)),
+      ),
     [products, id],
   );
   const [detailProduct, setDetailProduct] = useState(null);
@@ -773,6 +779,7 @@ const ProductDetails = () => {
       const updated = [
         {
           id: product.id || product._id,
+          slug: product.slug || "",
           name: product.name,
           price: variantPrice,
           image: primaryImage || product.images?.[0],
@@ -1062,7 +1069,7 @@ const ProductDetails = () => {
                 <div className="absolute top-3 right-3 flex flex-col gap-2 z-20">
                   <button
                     onClick={async () => {
-                      const url = window.location.href;
+                      const url = product ? getProductShareUrl(product) : window.location.href;
                       if (navigator.share) {
                         try {
                           await navigator.share({
@@ -2894,7 +2901,7 @@ const ProductDetails = () => {
                 <div key={relProduct._id || relProduct.id} className="group">
                   <div
                     onClick={() => {
-                      navigate(`/product/${relProduct._id || relProduct.id}`);
+                      navigate(getProductPath(relProduct));
                       window.scrollTo(0, 0);
                     }}
                     className="aspect-[4/5] rounded-[2rem] overflow-hidden bg-white border border-gray-100 hover:border-gray-200 hover:shadow-md transition-all cursor-pointer relative"

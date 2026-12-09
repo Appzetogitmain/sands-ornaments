@@ -8,6 +8,7 @@ import logo from '@assets/logooo.jpg';
 import api from '../../../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getProductPrice, formatCurrency } from '../utils/price';
+import { getProductPath } from '../utils/navigation';
 import { getSearchThumbUrl } from '../../../utils/imageUtils';
 
 const Navbar = () => {
@@ -273,7 +274,7 @@ const Navbar = () => {
                                                     <div
                                                         key={product._id}
                                                         onClick={() => {
-                                                            navigate(`/product/${product._id}`);
+                                                            navigate(getProductPath(product));
                                                             setSearchTerm('');
                                                             setShowResults(false);
                                                         }}
