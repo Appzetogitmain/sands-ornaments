@@ -605,9 +605,9 @@ const ProductVariantsTab = ({
                                                                             {handlePrintSerialBarcode && (
                                                                                 <button
                                                                                     type="button"
-                                                                                    onClick={() => handlePrintSerialBarcode(codeObj.code)}
+                                                                                    onClick={() => handlePrintSerialBarcode(codeObj.code, v)}
                                                                                     className="p-2 bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-[#3E2723] hover:border-[#3E2723] transition-all cursor-pointer"
-                                                                                    title="Print tag barcode (aligned for jewellery tags)"
+                                                                                    title="Print tag barcode with weight (aligned for jewellery tags)"
                                                                                 >
                                                                                     <Printer size={14} />
                                                                                 </button>

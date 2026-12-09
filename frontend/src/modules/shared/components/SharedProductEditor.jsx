@@ -202,7 +202,28 @@ const ProductEditorSession = ({
         downloadSvgNode(svgNode, `serial-${serialCode}.svg`);
     };
 
-    const handlePrintSerialBarcode = (serialCode) => {
+    const formatTagWeight = (variant) => {
+        const numWeight = Number(variant?.weight);
+        if (!Number.isFinite(numWeight) || numWeight <= 0) return '';
+        const unitShort = String(variant?.weightUnit || 'Grams').toLowerCase().startsWith('m') ? 'mg' : 'g';
+        return `Wt: ${numWeight.toFixed(3)} ${unitShort}`;
+    };
+
+    const buildTagMarkup = (svgNode, weightLabel) => {
+        const serializer = new XMLSerializer();
+        const svgMarkup = serializer.serializeToString(svgNode);
+        const weightHtml = weightLabel
+            ? `<div class="tag-weight">${weightLabel}</div>`
+            : '';
+        return `
+            <div class="tag-row">
+                ${weightHtml}
+                <div class="tag-barcode">${svgMarkup}</div>
+            </div>
+        `;
+    };
+
+    const handlePrintSerialBarcode = (serialCode, variant = null) => {
         const container = serialBarcodeRefs.current[serialCode];
         const svgNode = container?.querySelector?.('svg');
         if (!svgNode) {
@@ -216,8 +237,8 @@ const ProductEditorSession = ({
             return;
         }
 
-        const serializer = new XMLSerializer();
-        const svgMarkup = serializer.serializeToString(svgNode);
+        const weightLabel = formatTagWeight(variant);
+        const tagMarkup = buildTagMarkup(svgNode, weightLabel);
 
         printWindow.document.write(`<!DOCTYPE html>
 <html>
@@ -237,7 +258,7 @@ const ProductEditorSession = ({
             background: #fff;
             color: #000;
             -webkit-print-color-adjust: exact;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         }
         .tag-container {
             display: flex;
@@ -246,6 +267,21 @@ const ProductEditorSession = ({
             justify-content: flex-start;
             padding: 2px 0 0 2px;
             width: max-content;
+        }
+        .tag-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+        }
+        .tag-weight {
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #000;
+            white-space: nowrap;
+            text-align: left;
         }
         .tag-barcode {
             display: block;
@@ -271,7 +307,7 @@ const ProductEditorSession = ({
 </head>
 <body>
     <div class="tag-container">
-        <div class="tag-barcode">${svgMarkup}</div>
+        ${tagMarkup}
     </div>
     <script>
         setTimeout(() => {
@@ -294,17 +330,17 @@ const ProductEditorSession = ({
             return;
         }
 
+        const weightLabel = formatTagWeight(variant);
+
         // Gather all SVGs from the DOM
         let svgItemsHtml = '';
         codes.forEach(code => {
             const container = serialBarcodeRefs.current[code];
             const svgNode = container?.querySelector?.('svg');
             if (svgNode) {
-                const serializer = new XMLSerializer();
-                const svgMarkup = serializer.serializeToString(svgNode);
                 svgItemsHtml += `
                     <div class="barcode-card">
-                        <div class="barcode-svg">${svgMarkup}</div>
+                        ${buildTagMarkup(svgNode, weightLabel)}
                     </div>
                 `;
             }
@@ -351,7 +387,7 @@ const ProductEditorSession = ({
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
             gap: 10px;
         }
         .barcode-card {
@@ -366,12 +402,27 @@ const ProductEditorSession = ({
             page-break-inside: avoid;
             background: #fff;
         }
-        .barcode-svg {
+        .tag-row {
             display: flex;
+            flex-direction: row;
+            align-items: center;
             justify-content: flex-start;
+            gap: 8px;
             width: 100%;
         }
-        .barcode-svg svg {
+        .tag-weight {
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #000;
+            white-space: nowrap;
+            text-align: left;
+        }
+        .tag-barcode {
+            display: flex;
+            justify-content: flex-start;
+        }
+        .tag-barcode svg {
             width: 105px;
             max-width: 100%;
             height: auto;
@@ -387,7 +438,7 @@ const ProductEditorSession = ({
                 display: none !important;
             }
             .grid {
-                grid-template-columns: repeat(4, 1fr);
+                grid-template-columns: repeat(3, 1fr);
                 gap: 6px;
             }
             .barcode-card {
