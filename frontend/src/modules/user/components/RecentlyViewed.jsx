@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { formatCurrency } from '../utils/price';
+import { getProductPath } from '../utils/navigation';
 
 const RecentlyViewed = () => {
     const [items, setItems] = useState([]);
@@ -67,7 +68,7 @@ const RecentlyViewed = () => {
                     <div
                         key={`${item.id}-${idx}`}
                         onClick={() => {
-                            navigate(`/product/${item.id}`);
+                            navigate(getProductPath(item));
                             window.scrollTo(0, 0);
                         }}
                         className="w-[100px] md:w-[140px] shrink-0 group cursor-pointer snap-start"
