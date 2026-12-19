@@ -209,16 +209,65 @@ const ProductEditorSession = ({
         return `Wt: ${numWeight.toFixed(3)} ${unitShort}`;
     };
 
+    const SHARED_TAG_CSS = `
+        .tag-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            width: 65mm;
+            height: 15mm;
+        }
+        .tag-half {
+            width: 32.5mm;
+            height: 15mm;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .tag-half-left {
+            justify-content: center;
+            padding: 0 2mm;
+        }
+        .tag-half-right {
+            justify-content: center;
+            padding: 0 1.5mm;
+        }
+        .tag-weight-text {
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #000;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .tag-barcode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        .tag-barcode svg {
+            display: block;
+            width: 28mm;
+            max-width: 100%;
+            max-height: 12mm;
+            height: auto;
+            margin: 0;
+        }
+    `;
+
     const buildTagMarkup = (svgNode, weightLabel) => {
         const serializer = new XMLSerializer();
         const svgMarkup = serializer.serializeToString(svgNode);
         const weightHtml = weightLabel
-            ? `<div class="tag-weight">${weightLabel}</div>`
+            ? `<span class="tag-weight-text">${weightLabel}</span>`
             : '';
         return `
             <div class="tag-row">
-                ${weightHtml}
-                <div class="tag-barcode">${svgMarkup}</div>
+                <div class="tag-half tag-half-left">${weightHtml}</div>
+                <div class="tag-half tag-half-right">
+                    <div class="tag-barcode">${svgMarkup}</div>
+                </div>
             </div>
         `;
     };
@@ -261,46 +310,18 @@ const ProductEditorSession = ({
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         }
         .tag-container {
+            width: 65mm;
+            height: 15mm;
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: flex-start;
-            padding: 2px 0 0 2px;
-            width: max-content;
-        }
-        .tag-row {
-            display: flex;
-            flex-direction: row;
             align-items: center;
             justify-content: flex-start;
-            gap: 8px;
+            overflow: hidden;
         }
-        .tag-weight {
-            font-size: 9px;
-            font-weight: 700;
-            line-height: 1.2;
-            color: #000;
-            white-space: nowrap;
-            text-align: left;
-        }
-        .tag-barcode {
-            display: block;
-            text-align: left;
-        }
-        .tag-barcode svg {
-            display: block;
-            width: 105px;
-            max-width: 100%;
-            height: auto;
-            margin: 0;
-        }
+        ${SHARED_TAG_CSS}
         @media print {
             body {
                 margin: 0;
                 padding: 0;
-            }
-            .tag-container {
-                padding: 1px 0 0 1px;
             }
         }
     </style>
@@ -386,49 +407,23 @@ const ProductEditorSession = ({
             align-items: center;
         }
         .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-            gap: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
         }
         .barcode-card {
             border: 1px dashed #e0e0e0;
-            border-radius: 8px;
-            padding: 6px 8px;
-            text-align: left;
+            border-radius: 4px;
+            width: 65mm;
+            height: 15mm;
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
             justify-content: flex-start;
             page-break-inside: avoid;
             background: #fff;
+            overflow: hidden;
         }
-        .tag-row {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px;
-            width: 100%;
-        }
-        .tag-weight {
-            font-size: 9px;
-            font-weight: 700;
-            line-height: 1.2;
-            color: #000;
-            white-space: nowrap;
-            text-align: left;
-        }
-        .tag-barcode {
-            display: flex;
-            justify-content: flex-start;
-        }
-        .tag-barcode svg {
-            width: 105px;
-            max-width: 100%;
-            height: auto;
-            display: block;
-            margin: 0;
-        }
+        ${SHARED_TAG_CSS}
         @media print {
             body {
                 padding: 0;
@@ -438,13 +433,13 @@ const ProductEditorSession = ({
                 display: none !important;
             }
             .grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 6px;
+                display: block;
             }
             .barcode-card {
                 border: none;
-                padding: 2px 4px;
+                border-radius: 0;
                 box-shadow: none;
+                page-break-after: always;
             }
         }
     </style>
