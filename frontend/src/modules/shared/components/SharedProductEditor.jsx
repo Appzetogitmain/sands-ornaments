@@ -215,22 +215,21 @@ const ProductEditorSession = ({
             flex-direction: row;
             align-items: center;
             width: 65mm;
-            height: 15mm;
+            height: 11mm;
         }
         .tag-half {
             width: 32.5mm;
-            height: 15mm;
+            height: 11mm;
             display: flex;
             align-items: center;
-            overflow: hidden;
         }
         .tag-half-left {
             justify-content: center;
             padding: 0 2mm;
         }
         .tag-half-right {
-            justify-content: center;
-            padding: 0 1.5mm;
+            justify-content: flex-end;
+            padding: 0 1mm 0 4mm;
         }
         .tag-weight-text {
             font-size: 9px;
@@ -243,14 +242,14 @@ const ProductEditorSession = ({
         .tag-barcode {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-end;
             width: 100%;
         }
         .tag-barcode svg {
             display: block;
-            width: 28mm;
+            width: 25mm;
             max-width: 100%;
-            max-height: 12mm;
+            max-height: 9.5mm;
             height: auto;
             margin: 0;
         }
@@ -311,11 +310,11 @@ const ProductEditorSession = ({
         }
         .tag-container {
             width: 65mm;
-            height: 15mm;
+            height: 11mm;
+            padding-top: 0.5mm;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: flex-start;
-            overflow: hidden;
         }
         ${SHARED_TAG_CSS}
         @media print {
@@ -415,13 +414,13 @@ const ProductEditorSession = ({
             border: 1px dashed #e0e0e0;
             border-radius: 4px;
             width: 65mm;
-            height: 15mm;
+            height: 11mm;
+            padding-top: 0.5mm;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: flex-start;
             page-break-inside: avoid;
             background: #fff;
-            overflow: hidden;
         }
         ${SHARED_TAG_CSS}
         @media print {
