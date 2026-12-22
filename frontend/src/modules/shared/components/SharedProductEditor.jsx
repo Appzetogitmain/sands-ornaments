@@ -223,14 +223,14 @@ const ProductEditorSession = ({
             align-items: center;
         }
         .tag-half-left {
-            width: 44mm;
+            width: 49mm;
             justify-content: flex-start;
             padding: 0 2mm 0 8mm;
         }
         .tag-half-right {
-            width: 38mm;
+            width: 33mm;
             justify-content: flex-start;
-            padding: 0 1mm 0 1mm;
+            padding: 0 0 0 2mm;
         }
         .tag-weight-text {
             font-size: 9px;
