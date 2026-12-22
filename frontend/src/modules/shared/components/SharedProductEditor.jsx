@@ -229,8 +229,8 @@ const ProductEditorSession = ({
         }
         .tag-half-right {
             width: 38mm;
-            justify-content: flex-end;
-            padding: 0 4mm 0 2mm;
+            justify-content: flex-start;
+            padding: 0 1mm 0 1mm;
         }
         .tag-weight-text {
             font-size: 9px;
@@ -243,16 +243,25 @@ const ProductEditorSession = ({
         .tag-barcode {
             display: flex;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: flex-start;
             width: 100%;
         }
         .tag-barcode svg {
             display: block;
-            width: 25mm;
-            max-width: 100%;
-            max-height: 9.5mm;
+            width: auto;
+            max-width: 36mm;
+            max-height: 10mm;
             height: auto;
             margin: 0;
+            shape-rendering: crispEdges;
+        }
+        .tag-barcode svg rect {
+            shape-rendering: crispEdges;
+        }
+        .tag-barcode svg text {
+            font-family: Arial, Helvetica, sans-serif !important;
+            font-weight: 600;
+            shape-rendering: geometricPrecision;
         }
     `;
 
