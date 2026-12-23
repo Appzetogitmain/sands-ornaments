@@ -214,21 +214,21 @@ const ProductEditorSession = ({
             display: flex;
             flex-direction: row;
             align-items: center;
-            width: 82mm;
-            height: 11mm;
+            width: 74.5mm;
+            height: 10.5mm;
         }
         .tag-half {
-            height: 11mm;
+            height: 10.5mm;
             display: flex;
             align-items: center;
         }
         .tag-half-left {
-            width: 47.5mm;
+            width: 41.5mm;
             justify-content: flex-start;
             padding: 0 2mm 0 8mm;
         }
         .tag-half-right {
-            width: 34.5mm;
+            width: 33mm;
             justify-content: flex-start;
             padding: 0;
         }
@@ -319,9 +319,9 @@ const ProductEditorSession = ({
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         }
         .tag-container {
-            width: 82mm;
-            height: 11mm;
-            padding-top: 0.5mm;
+            width: 74.5mm;
+            height: 10.5mm;
+            padding-top: 0;
             display: flex;
             align-items: flex-start;
             justify-content: flex-start;
@@ -423,9 +423,9 @@ const ProductEditorSession = ({
         .barcode-card {
             border: 1px dashed #e0e0e0;
             border-radius: 4px;
-            width: 82mm;
-            height: 11mm;
-            padding-top: 0.5mm;
+            width: 74.5mm;
+            height: 10.5mm;
+            padding-top: 0;
             display: flex;
             align-items: flex-start;
             justify-content: flex-start;
