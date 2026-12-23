@@ -214,7 +214,7 @@ const ProductEditorSession = ({
             display: flex;
             flex-direction: row;
             align-items: center;
-            width: 84mm;
+            width: 82mm;
             height: 11mm;
         }
         .tag-half {
@@ -223,12 +223,12 @@ const ProductEditorSession = ({
             align-items: center;
         }
         .tag-half-left {
-            width: 49.5mm;
+            width: 48.5mm;
             justify-content: flex-start;
             padding: 0 2mm 0 8mm;
         }
         .tag-half-right {
-            width: 34.5mm;
+            width: 33.5mm;
             justify-content: flex-start;
             padding: 0;
         }
@@ -257,6 +257,7 @@ const ProductEditorSession = ({
         }
         .tag-barcode svg rect {
             shape-rendering: crispEdges;
+            fill: #000000 !important;
         }
         .tag-barcode svg text {
             font-family: Arial, Helvetica, sans-serif !important;
@@ -319,7 +320,7 @@ const ProductEditorSession = ({
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         }
         .tag-container {
-            width: 84mm;
+            width: 82mm;
             height: 11mm;
             padding-top: 0.5mm;
             display: flex;
@@ -423,7 +424,7 @@ const ProductEditorSession = ({
         .barcode-card {
             border: 1px dashed #e0e0e0;
             border-radius: 4px;
-            width: 84mm;
+            width: 82mm;
             height: 11mm;
             padding-top: 0.5mm;
             display: flex;
