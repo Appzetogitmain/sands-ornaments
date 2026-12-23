@@ -629,8 +629,8 @@ const ProductVariantsTab = ({
                                                                         <Barcode
                                                                             value={codeObj.code}
                                                                             width={1.0}
-                                                                            height={22}
-                                                                            fontSize={10}
+                                                                            height={30}
+                                                                            fontSize={9}
                                                                             font="Arial, Helvetica, sans-serif"
                                                                             textMargin={1}
                                                                             margin={2}

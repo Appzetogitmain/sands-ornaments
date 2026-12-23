@@ -193,7 +193,7 @@ const ProductEditorSession = ({
     };
 
     const TAG_LAYOUT = {
-        leftWidthMm: 39.5,
+        leftWidthMm: 36.5,
         rightWidthMm: 30.5,
         heightMm: 10.5,
         weightPadLeftMm: 8,
