@@ -671,6 +671,105 @@ const ProductDetails = () => {
     return selectedImage || galleryImages[0] || null;
   }, [selectedImage, galleryImages]);
 
+  const currentImageIndex = useMemo(() => {
+    if (galleryImages.length === 0) return 0;
+    const idx = galleryImages.indexOf(primaryImage);
+    return idx >= 0 ? idx : 0;
+  }, [galleryImages, primaryImage]);
+
+  // Mobile gallery swipe state
+  const galleryTouchStartRef = useRef(null);
+  const galleryDidSwipeRef = useRef(false);
+  const thumbButtonRefs = useRef([]);
+  const [galleryDragOffset, setGalleryDragOffset] = useState(0);
+  const [isGalleryDragging, setIsGalleryDragging] = useState(false);
+
+  const selectGalleryImageByIndex = (nextIndex) => {
+    if (galleryImages.length === 0) return;
+    const normalized =
+      ((nextIndex % galleryImages.length) + galleryImages.length) %
+      galleryImages.length;
+    setSelectedImage(galleryImages[normalized]);
+    setIsImageZoomed(false);
+    const thumbEl = thumbButtonRefs.current[normalized];
+    if (thumbEl && typeof thumbEl.scrollIntoView === "function") {
+      thumbEl.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  };
+
+  const handleGalleryTouchStart = (e) => {
+    if (galleryImages.length <= 1 || isImageZoomed) return;
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    galleryTouchStartRef.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      isHorizontal: null,
+    };
+    galleryDidSwipeRef.current = false;
+  };
+
+  const handleGalleryTouchMove = (e) => {
+    if (!galleryTouchStartRef.current || galleryImages.length <= 1 || isImageZoomed) return;
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const dx = touch.clientX - galleryTouchStartRef.current.x;
+    const dy = touch.clientY - galleryTouchStartRef.current.y;
+
+    if (galleryTouchStartRef.current.isHorizontal === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      galleryTouchStartRef.current.isHorizontal = Math.abs(dx) > Math.abs(dy);
+    }
+
+    if (galleryTouchStartRef.current.isHorizontal) {
+      setIsGalleryDragging(true);
+      setGalleryDragOffset(dx);
+    }
+  };
+
+  const handleGalleryTouchEnd = (e) => {
+    const start = galleryTouchStartRef.current;
+    galleryTouchStartRef.current = null;
+    if (!start || galleryImages.length <= 1 || isImageZoomed) {
+      setIsGalleryDragging(false);
+      setGalleryDragOffset(0);
+      return;
+    }
+
+    const touch = e.changedTouches?.[0];
+    const dx = touch ? touch.clientX - start.x : galleryDragOffset;
+    const dy = touch ? touch.clientY - start.y : 0;
+    const swipeThreshold = 40;
+
+    setIsGalleryDragging(false);
+    setGalleryDragOffset(0);
+
+    if (
+      start.isHorizontal !== false &&
+      Math.abs(dx) > swipeThreshold &&
+      Math.abs(dx) > Math.abs(dy)
+    ) {
+      galleryDidSwipeRef.current = true;
+      if (dx < 0) {
+        selectGalleryImageByIndex(currentImageIndex + 1);
+      } else {
+        selectGalleryImageByIndex(currentImageIndex - 1);
+      }
+    }
+  };
+
+  const handleGalleryClick = () => {
+    if (galleryDidSwipeRef.current) {
+      galleryDidSwipeRef.current = false;
+      return;
+    }
+    setIsImageZoomed((prev) => !prev);
+  };
+
 
   const reviewCount = product?.reviewCount ?? reviews.length ?? 0;
   const averageRating = Number(product?.rating || 0);
@@ -1033,21 +1132,53 @@ const ProductDetails = () => {
                 </div>
               )}
 
-              {/* Image Pane - ZOOM IN/OUT implementation */}
+              {/* Image Pane - ZOOM IN/OUT + Mobile Swipe Carousel */}
               <div
-                onClick={() => setIsImageZoomed(prev => !prev)}
-                className={`${product?.videoUrl ? "w-full md:w-1/2 h-1/2 md:h-full" : "w-full h-full"} relative group overflow-hidden bg-[#F7F2F3] ${isImageZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
+                onClick={handleGalleryClick}
+                onTouchStart={handleGalleryTouchStart}
+                onTouchMove={handleGalleryTouchMove}
+                onTouchEnd={handleGalleryTouchEnd}
+                onTouchCancel={handleGalleryTouchEnd}
+                className={`${product?.videoUrl ? "w-full md:w-1/2 h-1/2 md:h-full" : "w-full h-full"} relative group overflow-hidden bg-[#F7F2F3] touch-pan-y select-none ${isImageZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'}`}
               >
-                {primaryImage ? (
+                {galleryImages.length > 0 ? (
                   <>
-                    {/* Main State Image (Thumbnail selected or default) — eager load (LCP element) */}
-                    <img
-                      src={getProductDetailUrl(primaryImage)}
-                      alt={product.name}
-                      fetchPriority="high"
-                      decoding="sync"
-                      className={`absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 ease-out ${isImageZoomed ? 'scale-150' : 'scale-100'}`}
-                    />
+                    {/* Sliding Image Track (supports smooth mobile swipe + thumbnail clicks) */}
+                    <div
+                      className={`flex w-full h-full ${isGalleryDragging ? "transition-none" : "transition-transform duration-300 ease-out"}`}
+                      style={{
+                        transform: `translate3d(calc(-${currentImageIndex * 100}% + ${galleryDragOffset}px), 0, 0)`,
+                      }}
+                    >
+                      {galleryImages.map((img, idx) => (
+                        <div
+                          key={`${img}-${idx}`}
+                          className="relative w-full h-full shrink-0 overflow-hidden"
+                        >
+                          <img
+                            src={getProductDetailUrl(img)}
+                            alt={`${product.name}${galleryImages.length > 1 ? ` - View ${idx + 1}` : ""}`}
+                            fetchPriority={idx === 0 ? "high" : "auto"}
+                            loading={idx === 0 ? "eager" : "lazy"}
+                            decoding={idx === 0 ? "sync" : "async"}
+                            draggable={false}
+                            className={`absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-500 ease-out ${isImageZoomed && idx === currentImageIndex ? 'scale-150' : 'scale-100'}`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Mobile Swipe Pagination Dots */}
+                    {galleryImages.length > 1 && (
+                      <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20 px-2.5 py-1 rounded-full bg-black/25 backdrop-blur-xs pointer-events-none">
+                        {galleryImages.map((_, idx) => (
+                          <span
+                            key={idx}
+                            className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentImageIndex ? "w-4 bg-white" : "w-1.5 bg-white/55"}`}
+                          />
+                        ))}
+                      </div>
+                    )}
 
                     {/* Zoom Indicator Icon */}
                     <div className={`absolute inset-0 flex items-center justify-center transition-opacity bg-black/5 z-20 pointer-events-none ${isImageZoomed ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'}`}>
@@ -1068,7 +1199,8 @@ const ProductDetails = () => {
                 )}
                 <div className="absolute top-3 right-3 flex flex-col gap-2 z-20">
                   <button
-                    onClick={async () => {
+                    onClick={async (e) => {
+                      e.stopPropagation();
                       const url = product ? getProductShareUrl(product) : window.location.href;
                       if (navigator.share) {
                         try {
@@ -1116,7 +1248,10 @@ const ProductDetails = () => {
                 {galleryImages.map((img, idx) => (
                   <button
                     key={idx}
-                    onClick={() => setSelectedImage(img)}
+                    ref={(el) => {
+                      thumbButtonRefs.current[idx] = el;
+                    }}
+                    onClick={() => selectGalleryImageByIndex(idx)}
                     className={`relative shrink-0 w-20 h-20 md:w-24 md:h-24 rounded-lg overflow-hidden border-2 transition-all shadow-sm ${selectedImage === img ? "border-[#D39A9F] ring-1 ring-[#D39A9F]" : "border-transparent hover:border-gray-200"}`}
                   >
                     <img
