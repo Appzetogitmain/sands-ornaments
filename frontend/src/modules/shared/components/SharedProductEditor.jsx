@@ -223,12 +223,12 @@ const ProductEditorSession = ({
             align-items: center;
         }
         .tag-half-left {
-            width: 48.5mm;
+            width: 47.5mm;
             justify-content: flex-start;
             padding: 0 2mm 0 8mm;
         }
         .tag-half-right {
-            width: 33.5mm;
+            width: 34.5mm;
             justify-content: flex-start;
             padding: 0;
         }
@@ -248,8 +248,8 @@ const ProductEditorSession = ({
         }
         .tag-barcode svg {
             display: block;
-            width: auto;
-            max-width: 36mm;
+            width: 100%;
+            max-width: 33mm;
             max-height: 10mm;
             height: auto;
             margin: 0;
@@ -257,7 +257,6 @@ const ProductEditorSession = ({
         }
         .tag-barcode svg rect {
             shape-rendering: crispEdges;
-            fill: #000000 !important;
         }
         .tag-barcode svg text {
             font-family: Arial, Helvetica, sans-serif !important;
