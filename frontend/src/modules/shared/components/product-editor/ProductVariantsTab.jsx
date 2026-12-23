@@ -614,9 +614,9 @@ const ProductVariantsTab = ({
                                                                             )}
                                                                             <button
                                                                                 type="button"
-                                                                                onClick={() => handleDownloadSerialBarcode(codeObj.code)}
+                                                                                onClick={() => handleDownloadSerialBarcode(codeObj.code, v)}
                                                                                 className="p-2 bg-white border border-gray-200 rounded-xl text-gray-500 hover:text-[#3E2723] hover:border-[#3E2723] transition-all cursor-pointer"
-                                                                                title="Download unit barcode SVG"
+                                                                                title="Download unit barcode SVG with weight"
                                                                             >
                                                                                 <Download size={14} />
                                                                             </button>
@@ -630,11 +630,11 @@ const ProductVariantsTab = ({
                                                                             value={codeObj.code}
                                                                             width={1.0}
                                                                             height={22}
-                                                                            fontSize={11}
+                                                                            fontSize={10}
                                                                             font="Arial, Helvetica, sans-serif"
                                                                             textMargin={1}
-                                                                            margin={0}
-                                                                            textAlign="left"
+                                                                            margin={2}
+                                                                            textAlign="center"
                                                                             background="transparent"
                                                                         />
                                                                     </div>

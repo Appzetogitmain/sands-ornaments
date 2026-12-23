@@ -192,14 +192,97 @@ const ProductEditorSession = ({
         }
     };
 
-    const handleDownloadSerialBarcode = (serialCode) => {
-        const container = serialBarcodeRefs.current[serialCode];
-        const svgNode = container?.querySelector?.('svg');
-        if (!svgNode) {
-            toast.error('Barcode preview is not ready yet');
-            return;
+    const TAG_LAYOUT = {
+        leftWidthMm: 39.5,
+        rightWidthMm: 30.5,
+        heightMm: 10.5,
+        weightPadLeftMm: 8,
+        weightPadRightMm: 2,
+    };
+    const TAG_TOTAL_WIDTH_MM = TAG_LAYOUT.leftWidthMm + TAG_LAYOUT.rightWidthMm;
+
+    const escapeXml = (str = '') =>
+        String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+    const getBarcodeBox = (svgNode) => {
+        const vb = svgNode.viewBox?.baseVal;
+        let width = (vb && vb.width) || parseFloat(svgNode.getAttribute('width')) || 0;
+        let height = (vb && vb.height) || parseFloat(svgNode.getAttribute('height')) || 0;
+        let minX = (vb && vb.x) || 0;
+        let minY = (vb && vb.y) || 0;
+
+        try {
+            const bbox = svgNode.getBBox();
+            if (bbox && bbox.width > 0 && bbox.height > 0) {
+                const right = Math.max(minX + width, bbox.x + bbox.width);
+                const bottom = Math.max(minY + height, bbox.y + bbox.height);
+                minX = Math.min(minX, bbox.x);
+                minY = Math.min(minY, bbox.y);
+                width = right - minX;
+                height = bottom - minY;
+            }
+        } catch {
+            // Fallback to attribute/viewBox dimensions if getBBox is unavailable
         }
-        downloadSvgNode(svgNode, `serial-${serialCode}.svg`);
+
+        if (!width || !height) {
+            const rect = svgNode.getBoundingClientRect?.();
+            width = rect?.width || 150;
+            height = rect?.height || 38;
+        }
+        return { minX, minY, width, height };
+    };
+
+    const buildSafeBarcodeSvgMarkup = (svgNode) => {
+        const clone = svgNode.cloneNode(true);
+        const { minX, minY, width, height } = getBarcodeBox(svgNode);
+        const padX = 2;
+        const padY = 2;
+        const vbX = minX - padX;
+        const vbY = minY - padY;
+        const vbW = width + padX * 2;
+        const vbH = height + padY * 2;
+        clone.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+        clone.setAttribute('width', `${vbW}`);
+        clone.setAttribute('height', `${vbH}`);
+        clone.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        const serializer = new XMLSerializer();
+        return serializer.serializeToString(clone);
+    };
+
+    const buildDownloadTagSvg = (svgNode, weightLabel) => {
+        const { minX, minY, width: bcW, height: bcH } = getBarcodeBox(svgNode);
+        const pad = 10;
+        const gap = weightLabel ? 28 : 0;
+        const weightColWidth = weightLabel ? 96 : 0;
+        const totalW = Math.ceil(pad + weightColWidth + gap + bcW + pad);
+        const totalH = Math.ceil(Math.max(48, bcH + pad * 2));
+        const barcodeX = pad + weightColWidth + gap - minX;
+        const barcodeY = (totalH - bcH) / 2 - minY;
+        const weightY = totalH / 2;
+
+        // Clone inner SVG content without stripping barcodes or text
+        const clone = svgNode.cloneNode(true);
+        const innerMarkup = Array.from(clone.childNodes)
+            .map((node) => new XMLSerializer().serializeToString(node))
+            .join('');
+
+        const weightSvg = weightLabel
+            ? `<text x="${pad}" y="${weightY}" fill="#000000" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" dominant-baseline="central" text-anchor="start">${escapeXml(weightLabel)}</text>`
+            : '';
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" shape-rendering="crispEdges">
+  <rect x="0" y="0" width="${totalW}" height="${totalH}" fill="#ffffff"/>
+  ${weightSvg}
+  <g transform="translate(${barcodeX.toFixed(2)}, ${barcodeY.toFixed(2)})" font-family="Arial, Helvetica, sans-serif">
+    ${innerMarkup}
+  </g>
+</svg>`;
     };
 
     const formatTagWeight = (variant) => {
@@ -209,26 +292,38 @@ const ProductEditorSession = ({
         return `Wt: ${numWeight.toFixed(3)} ${unitShort}`;
     };
 
+    const handleDownloadSerialBarcode = (serialCode, variant = null) => {
+        const container = serialBarcodeRefs.current[serialCode];
+        const svgNode = container?.querySelector?.('svg');
+        if (!svgNode) {
+            toast.error('Barcode preview is not ready yet');
+            return;
+        }
+        const weightLabel = formatTagWeight(variant);
+        const tagSvg = buildDownloadTagSvg(svgNode, weightLabel);
+        downloadTextFile(tagSvg, `serial-${serialCode}.svg`, 'image/svg+xml;charset=utf-8');
+    };
+
     const SHARED_TAG_CSS = `
         .tag-row {
             display: flex;
             flex-direction: row;
             align-items: center;
-            width: 68mm;
-            height: 10.5mm;
+            width: ${TAG_TOTAL_WIDTH_MM}mm;
+            height: ${TAG_LAYOUT.heightMm}mm;
         }
         .tag-half {
-            height: 10.5mm;
+            height: ${TAG_LAYOUT.heightMm}mm;
             display: flex;
             align-items: center;
         }
         .tag-half-left {
-            width: 36.5mm;
+            width: ${TAG_LAYOUT.leftWidthMm}mm;
             justify-content: flex-start;
-            padding: 0 2mm 0 5mm;
+            padding: 0 ${TAG_LAYOUT.weightPadRightMm}mm 0 ${TAG_LAYOUT.weightPadLeftMm}mm;
         }
         .tag-half-right {
-            width: 31.5mm;
+            width: ${TAG_LAYOUT.rightWidthMm}mm;
             justify-content: flex-start;
             padding: 0;
         }
@@ -249,7 +344,7 @@ const ProductEditorSession = ({
         .tag-barcode svg {
             display: block;
             width: 100%;
-            max-width: 31mm;
+            max-width: ${TAG_LAYOUT.rightWidthMm}mm;
             max-height: 10mm;
             height: auto;
             margin: 0;
@@ -266,8 +361,7 @@ const ProductEditorSession = ({
     `;
 
     const buildTagMarkup = (svgNode, weightLabel) => {
-        const serializer = new XMLSerializer();
-        const svgMarkup = serializer.serializeToString(svgNode);
+        const svgMarkup = buildSafeBarcodeSvgMarkup(svgNode);
         const weightHtml = weightLabel
             ? `<span class="tag-weight-text">${weightLabel}</span>`
             : '';
@@ -319,8 +413,8 @@ const ProductEditorSession = ({
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         }
         .tag-container {
-            width: 68mm;
-            height: 10.5mm;
+            width: ${TAG_TOTAL_WIDTH_MM}mm;
+            height: ${TAG_LAYOUT.heightMm}mm;
             padding-top: 0;
             display: flex;
             align-items: flex-start;
@@ -423,8 +517,8 @@ const ProductEditorSession = ({
         .barcode-card {
             border: 1px dashed #e0e0e0;
             border-radius: 4px;
-            width: 68mm;
-            height: 10.5mm;
+            width: ${TAG_TOTAL_WIDTH_MM}mm;
+            height: ${TAG_LAYOUT.heightMm}mm;
             padding-top: 0;
             display: flex;
             align-items: flex-start;
